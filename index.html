@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Multi User Absen</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 350px;
+      margin: 50px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    input, button {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #4facfe;
+      color: white;
+      border: none;
+      font-weight: bold;
+    }
+
+    .logout {
+      background: #ff4d4d;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #f1f1f1;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .link {
+      color: blue;
+      cursor: pointer;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginPage">
+  <h2>🔐 Login</h2>
+  <input type="text" id="loginUser" placeholder="Username">
+  <input type="password" id="loginPass" placeholder="Password">
+  <button onclick="login()">Login</button>
+
+  <p class="link" onclick="showRegister()">Belum punya akun? Daftar</p>
+</div>
+
+<!-- REGISTER -->
+<div class="container" id="registerPage" style="display:none;">
+  <h2>📝 Register</h2>
+  <input type="text" id="regUser" placeholder="Username">
+  <input type="password" id="regPass" placeholder="Password">
+  <button onclick="register()">Daftar</button>
+
+  <p class="link" onclick="showLogin()">Sudah punya akun? Login</p>
+</div>
+
+<!-- ABSEN -->
+<div class="container" id="absenPage" style="display:none;">
+  <h2>📋 Absen</h2>
+
+  <p id="userNow"></p>
+
+  <input type="text" id="nama" placeholder="Masukkan nama">
+  <button onclick="absen()">Absen</button>
+
+  <div>Total Hadir: <span id="total">0</span></div>
+
+  <ul id="list"></ul>
+
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")) || {};
+let currentUser = "";
+
+// REGISTER
+function register() {
+  let u = document.getElementById("regUser").value;
+  let p = document.getElementById("regPass").value;
+
+  if (!u || !p) return alert("Isi semua!");
+
+  if (users[u]) {
+    alert("User sudah ada!");
+    return;
+  }
+
+  users[u] = { password: p, data: [] };
+  localStorage.setItem("users", JSON.stringify(users));
+
+  alert("Akun berhasil dibuat!");
+  showLogin();
+}
+
+// LOGIN
+function login() {
+  let u = document.getElementById("loginUser").value;
+  let p = document.getElementById("loginPass").value;
+
+  if (users[u] && users[u].password === p) {
+    currentUser = u;
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("absenPage").style.display = "block";
+    document.getElementById("userNow").textContent = "User: " + u;
+    tampilkan();
+  } else {
+    alert("Login gagal!");
+  }
+}
+
+// ABSEN
+function absen() {
+  let nama = document.getElementById("nama").value;
+
+  if (!nama) return alert("Isi nama!");
+
+  let waktu = new Date().toLocaleString();
+
+  users[currentUser].data.push(nama + " — " + waktu);
+  localStorage.setItem("users", JSON.stringify(users));
+
+  tampilkan();
+  document.getElementById("nama").value = "";
+}
+
+// TAMPILKAN DATA USER
+function tampilkan() {
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  let data = users[currentUser].data;
+
+  data.forEach(function(item) {
+    let li = document.createElement("li");
+    li.textContent = item;
+    list.appendChild(li);
+  });
+
+  document.getElementById("total").textContent = data.length;
+}
+
+// LOGOUT
+function logout() {
+  location.reload();
+}
+
+// NAVIGASI
+function showRegister() {
+  document.getElementById("loginPage").style.display = "none";
+  document.getElementById("registerPage").style.display = "block";
+}
+
+function showLogin() {
+  document.getElementById("registerPage").style.display = "none";
+  document.getElementById("loginPage").style.display = "block";
+}
+</script>
+
+</body>
+</html>
